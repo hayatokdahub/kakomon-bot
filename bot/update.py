@@ -1,15 +1,14 @@
 """GitHub Actions から定期的に呼ばれる本体。
 
 1. Discordサーバーの新しいメッセージからGoogleドライブのリンクを拾う
-2. 新しいフォルダをたどって、まとめページのデータ（docs/data.enc）を更新する
-3. リンクを貼ったメッセージに、まとめページのそのフォルダへ飛ぶリンクで返信する
+2. 新しいフォルダをたどって、まとめページのデータ（docs/data.json）を更新する
+3. リンクを貼ったメッセージに ✅ / ⚠️ を付ける（config の "reply": true なら返信も）
 
-ドライブのリンク一覧・フォルダの中身・ページのデータは、すべて合言葉で暗号化して保存する。
-リポジトリが公開されていても、合言葉を知らない人には読めない。
+まとめページは誰でも見られる。ドライブのリンク一覧とフォルダの中身（private/）は暗号化して保存する。
 
 環境変数:
   DISCORD_TOKEN  Discord bot のトークン（GitHub の Secrets に入れる）
-  SITE_PASSWORD  まとめページの合言葉（GitHub の Secrets に入れる）
+  SITE_PASSWORD  private/ の暗号化に使う鍵（GitHub の Secrets に入れる。変えると集め直しになる）
   FULL_REFRESH   "1" なら全部のフォルダを取り直す（1日1回の定期実行で使う）
 """
 import datetime
@@ -141,10 +140,10 @@ def main():
         sys.exit("DISCORD_TOKEN が GitHub の Secrets に登録されていません。登録してから実行してください。")
 
     # 昔の暗号化していないファイルが残っていたら消す
-    for old_plain in (P("sources.json"), P("cache", "folders.json"), P("docs", "data.json")):
+    for old_plain in (P("sources.json"), P("cache", "folders.json"), P("docs", "data.enc")):
         if os.path.exists(old_plain):
             os.remove(old_plain)
-            print("暗号化していない古いファイルを消しました:", os.path.relpath(old_plain, ROOT))
+            print("使わなくなったファイルを消しました:", os.path.relpath(old_plain, ROOT))
 
     config = load(P("config.json"), {})
     state = load(P("state.json"), {"channels": {}})
@@ -216,13 +215,15 @@ def main():
         print(f"新しいフォルダ {len(new_roots)} 件をたどります")
         kakomon.crawl(new_roots, cache, skip_cached=True)
 
-    # 3. まとめページのデータを作る（暗号化して docs/data.enc に置く）
+    # 3. まとめページのデータを作る（docs/data.json。誰でも見られる）
     data, folder_path = kakomon.build(sources, cache, config)
-    old = secure.load(P("docs", "data.enc"), PASSWORD) or {}
+    old = load(P("docs", "data.json"), {})
     changed = old.get("rows") != data["rows"] or old.get("roots") != data["roots"]
     if changed:
         data["updated"] = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y/%m/%d %H:%M")
-        secure.save_if_changed(P("docs", "data.enc"), data, PASSWORD)
+        os.makedirs(P("docs"), exist_ok=True)
+        with open(P("docs", "data.json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         print(f"まとめを更新しました（{len(data['rows'])} 件）")
 
     # 4. 返信する
@@ -244,7 +245,7 @@ def main():
             else:
                 lines.append("・このファイルはログインが必要で読めませんでした")
         ok = any("読めません" not in l for l in lines)
-        head = "📚 過去問まとめ" + ("に入れました（見るには合言葉が必要です）" if ok else "")
+        head = "📚 過去問まとめ" + ("に入れました" if ok else "")
         try:
             # 返信はうるさいので、ふだんはリアクションだけ（config.json の "reply": true で返信も出す）
             if config.get("reply"):

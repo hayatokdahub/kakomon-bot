@@ -65,16 +65,9 @@ td button:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px so
 .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
 .lock{background:var(--chip);color:var(--fg);border:1px solid var(--line);padding:6px 12px;font-size:13px;flex:none}
 </style></head><body><div class="wrap">
-<form class="gate" id="gateform" hidden>
-<h1>過去問共有 まとめ</h1>
-<p>合言葉を知っている人だけ見られます。合言葉はDiscordサーバー「過去問共有」で確認してください。</p>
-<input type="password" id="pw" autocomplete="current-password" placeholder="合言葉" required aria-label="合言葉">
-<label><input type="checkbox" id="remember" checked>このブラウザで覚えておく</label>
-<button type="submit" id="gatebtn">開く</button>
-<div id="gatemsg" role="status"></div>
-</form>
+<p class="sub" id="loading" role="status">読み込み中…</p>
 <div id="app" hidden>
-<div class="top"><h1>過去問共有 まとめ</h1><button type="button" class="lock" id="lock">ロックする</button></div>
+<div class="top"><h1>過去問共有 まとめ</h1></div>
 <p class="sub">Discordサーバー「過去問共有」で共有されたGoogleドライブを全部たどって、学年→試験→科目の順に並べた索引です。リンクをDiscordに貼ると、botが自動でここに追加します（最終更新 <span id="updated">…</span>）。</p>
 <div class="stats" id="stats"></div>
 <div class="note">学年・試験・科目・年度はフォルダ名とファイル名から自動で判定しています。外れていることがあるので、気になるときはファイル名の下のフォルダパスも見てください。同じファイルが複数のフォルダにコピーされている場合は1件にまとめ、「ほか◯件」と表示しています。科目名や先生の名前（例: 松島、相川）で検索できます。</div>
@@ -101,34 +94,12 @@ td button:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px so
 </div>
 <script>
 (async()=>{
-const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pw){
- const box=await (await fetch('data.enc',{cache:'no-cache'})).json();
- const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(box.salt),iterations:box.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
- const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},key,b64(box.ct));
- return JSON.parse(new TextDecoder().decode(pt));
-}
-const KEY='kakomon-pw';
-let saved='';try{saved=localStorage.getItem(KEY)||''}catch(e){}
-let D=null;
-if(saved){try{D=await unlock(saved)}catch(e){try{localStorage.removeItem(KEY)}catch(_){}}}
-if(!D){
- document.getElementById('gateform').hidden=false;document.getElementById('pw').focus();
- D=await new Promise(res=>{
-  document.getElementById('gateform').onsubmit=async e=>{e.preventDefault();
-   const pw=document.getElementById('pw').value, msg=document.getElementById('gatemsg'), btn=document.getElementById('gatebtn');
-   btn.disabled=true;msg.textContent='確認しています…';
-   try{const d=await unlock(pw);
-    if(document.getElementById('remember').checked){try{localStorage.setItem(KEY,pw)}catch(_){}}
-    res(d)}
-   catch(err){msg.textContent=(err&&err.name==='OperationError')?'合言葉が違います。':'データを読み込めませんでした。少し待ってからもう一度試してください。';btn.disabled=false}
-  };
- });
- document.getElementById('gateform').hidden=true;
-}
+try{localStorage.removeItem('kakomon-pw')}catch(_){}  // 合言葉をやめたので、昔覚えた合言葉は消す
+let D;
+try{D=await (await fetch('data.json',{cache:'no-cache'})).json()}
+catch(e){document.getElementById('loading').textContent='データを読み込めませんでした。少し待ってから再読み込みしてください。';return}
+document.getElementById('loading').hidden=true;
 document.getElementById('app').hidden=false;
-document.getElementById('lock').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){};location.reload()};
 const R=D.rows.map(r=>({g:r[0],t:r[1],s:r[2],y:r[3],n:r[4],p:r[5],id:r[6],d:r[7],r:r[8],dup:r[9],h:r[10],alt:r[11]||[]}));
 document.getElementById('updated').textContent=D.updated||'不明';
 const TERMS=['1学期中間','1学期期末','1学期(中間/期末不明)','2学期中間','2学期期末','2学期(中間/期末不明)','学年末','中間(学期不明)','期末(学期不明)','特別考査・高大接続','課題テスト','ノート・参考資料','その他・不明'];
