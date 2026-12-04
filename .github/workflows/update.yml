@@ -53,7 +53,11 @@ jobs:
             echo "変更なし"
           else
             git commit -m "過去問まとめを更新"
-            git push
+            # 途中で別の実行やパソコンからの変更が入っていたら、取り込んでから送る（ぶつかったらこちらの新しい方を使う）
+            for i in 1 2 3; do
+              git push && break
+              git pull --rebase -X theirs origin main
+            done
           fi
 
       - name: ページ用のファイルをまとめる
