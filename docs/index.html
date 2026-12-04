@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>過去問共有 まとめ</title><meta name="robots" content="noindex,nofollow">
+<style>
+/* layout: sticky filter bar over a grade → exam → subject index; matrix overview and source list below */
+:root{--bg:#f6f7f9;--panel:#ffffff;--fg:#1b1f27;--muted:#5d6675;--line:#dfe3ea;--accent:#2f5fd0;--accent-soft:#e6edfc;--chip:#eef1f6;--warn:#a05a00;
+--font:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171d;--panel:#1c2029;--fg:#e6e9ef;--muted:#9aa3b2;--line:#2d3340;--accent:#7ea2ff;--accent-soft:#25304a;--chip:#252a35;--warn:#f0b45a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14171d;--panel:#1c2029;--fg:#e6e9ef;--muted:#9aa3b2;--line:#2d3340;--accent:#7ea2ff;--accent-soft:#25304a;--chip:#252a35;--warn:#f0b45a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 var(--font)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 64px max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 16px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 20px}
+.stat b{font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;color:var(--muted);font-size:13px;margin-bottom:20px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input[type=search]{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:inherit}
+.bar select{padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:inherit;max-width:100%}
+.chips{display:flex;gap:4px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+label.tg{display:flex;gap:4px;align-items:center;color:var(--muted);font-size:13px}
+.count{color:var(--muted);font-size:13px;margin-left:auto}
+h2{font-size:18px;margin:28px 0 10px}
+.grade{margin-top:20px}
+.grade>h3{font-size:17px;margin:0 0 8px;padding:6px 0;border-bottom:2px solid var(--fg)}
+details.term{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+details.term>summary{cursor:pointer;padding:10px 14px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+details.term>summary span{color:var(--muted);font-weight:400;font-size:13px}
+.subj{padding:4px 14px 10px}
+.subj h4{margin:8px 0 4px;font-size:14px;color:var(--accent)}
+.subj h4 span{color:var(--muted);font-weight:400;font-size:12px}
+ul.files{list-style:none;margin:0;padding:0}
+ul.files li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:4px 0;border-top:1px dashed var(--line)}
+ul.files li:first-child{border-top:0}
+ul.files a{color:var(--fg);text-decoration:none;word-break:break-all}
+ul.files a:hover{color:var(--accent);text-decoration:underline}
+.meta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.path{grid-column:1/-1;color:var(--muted);font-size:12px;word-break:break-all}
+.dup{color:var(--warn);font-size:12px}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+td button{all:unset;cursor:pointer;color:var(--accent)} td button:hover{text-decoration:underline}
+td button:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.src{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.src a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--fg);text-decoration:none}
+.src a:hover{border-color:var(--accent)}
+.src small{display:block;color:var(--muted)}
+.empty{color:var(--muted);padding:24px;text-align:center}
+.more{margin:8px 0;text-align:center}
+.pathchip{display:none;align-items:center;gap:6px;background:var(--accent-soft);color:var(--fg);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;max-width:100%}
+.pathchip.on{display:inline-flex}.pathchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pathchip button{border:0;background:var(--accent);color:#fff;border-radius:999px;width:22px;height:22px;cursor:pointer;flex:none}
+.gate{max-width:360px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:12px}
+.gate h1{font-size:20px;margin:0}.gate p{margin:0;color:var(--muted);font-size:13px}
+.gate input[type=password]{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;width:100%}
+.gate button,.lock{padding:10px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+.gate button:disabled{opacity:.6}.gate label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+#gatemsg{color:var(--warn);font-size:13px;min-height:1.2em}
+.top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.lock{background:var(--chip);color:var(--fg);border:1px solid var(--line);padding:6px 12px;font-size:13px;flex:none}
+</style></head><body><div class="wrap">
+<form class="gate" id="gateform" hidden>
+<h1>過去問共有 まとめ</h1>
+<p>合言葉を知っている人だけ見られます。合言葉はDiscordサーバー「過去問共有」で確認してください。</p>
+<input type="password" id="pw" autocomplete="current-password" placeholder="合言葉" required aria-label="合言葉">
+<label><input type="checkbox" id="remember" checked>このブラウザで覚えておく</label>
+<button type="submit" id="gatebtn">開く</button>
+<div id="gatemsg" role="status"></div>
+</form>
+<div id="app" hidden>
+<div class="top"><h1>過去問共有 まとめ</h1><button type="button" class="lock" id="lock">ロックする</button></div>
+<p class="sub">Discordサーバー「過去問共有」で共有されたGoogleドライブを全部たどって、学年→試験→科目の順に並べた索引です。リンクをDiscordに貼ると、botが自動でここに追加します（最終更新 <span id="updated">…</span>）。</p>
+<div class="stats" id="stats"></div>
+<div class="note">学年・試験・科目・年度はフォルダ名とファイル名から自動で判定しています。外れていることがあるので、気になるときはファイル名の下のフォルダパスも見てください。同じファイルが複数のフォルダにコピーされている場合は1件にまとめ、「ほか◯件」と表示しています。科目名や先生の名前（例: 松島、相川）で検索できます。</div>
+
+<div class="bar">
+  <div class="pathchip" id="pathchip"><span id="pathtxt"></span><button type="button" id="pathclear" aria-label="フォルダの絞り込みを解除">×</button></div>
+  <input type="search" id="q" placeholder="検索（科目・先生・ファイル名）">
+  <div class="chips" id="grades"></div>
+  <select id="term" aria-label="試験"></select>
+  <select id="subj" aria-label="科目"></select>
+  <select id="year" aria-label="年度"></select>
+  <label class="tg"><input type="checkbox" id="hideNotes" checked>ノート・不明を隠す</label>
+  <span class="count" id="count"></span>
+</div>
+<div id="list"></div>
+
+<h2>科目 × 学年 の件数</h2>
+<div class="tbl"><table id="matrix"></table></div>
+
+<h2>元フォルダ（Discordで共有されたリンク）</h2>
+<div class="src" id="src"></div>
+<div class="note" style="margin-top:12px">ログインが必要なフォルダや削除されたフォルダは読めないので、ここには入りません。</div>
+</div>
+</div>
+<script>
+(async()=>{
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+ const box=await (await fetch('data.enc',{cache:'no-cache'})).json();
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(box.salt),iterations:box.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},key,b64(box.ct));
+ return JSON.parse(new TextDecoder().decode(pt));
+}
+const KEY='kakomon-pw';
+let saved='';try{saved=localStorage.getItem(KEY)||''}catch(e){}
+let D=null;
+if(saved){try{D=await unlock(saved)}catch(e){try{localStorage.removeItem(KEY)}catch(_){}}}
+if(!D){
+ document.getElementById('gateform').hidden=false;document.getElementById('pw').focus();
+ D=await new Promise(res=>{
+  document.getElementById('gateform').onsubmit=async e=>{e.preventDefault();
+   const pw=document.getElementById('pw').value, msg=document.getElementById('gatemsg'), btn=document.getElementById('gatebtn');
+   btn.disabled=true;msg.textContent='確認しています…';
+   try{const d=await unlock(pw);
+    if(document.getElementById('remember').checked){try{localStorage.setItem(KEY,pw)}catch(_){}}
+    res(d)}
+   catch(err){msg.textContent=(err&&err.name==='OperationError')?'合言葉が違います。':'データを読み込めませんでした。少し待ってからもう一度試してください。';btn.disabled=false}
+  };
+ });
+ document.getElementById('gateform').hidden=true;
+}
+document.getElementById('app').hidden=false;
+document.getElementById('lock').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){};location.reload()};
+const R=D.rows.map(r=>({g:r[0],t:r[1],s:r[2],y:r[3],n:r[4],p:r[5],id:r[6],d:r[7],r:r[8],dup:r[9],h:r[10],alt:r[11]||[]}));
+document.getElementById('updated').textContent=D.updated||'不明';
+const TERMS=['1学期中間','1学期期末','1学期(中間/期末不明)','2学期中間','2学期期末','2学期(中間/期末不明)','学年末','中間(学期不明)','期末(学期不明)','特別考査・高大接続','課題テスト','ノート・参考資料','その他・不明'];
+const SUBJ_ORDER=['数学I','数学A','数学II','数学B','数学III','数学C','数学(その他)','英語コミュニケーション','論理表現・英語表現','英語(その他)','現代の国語・現代文','言語文化','論理国語','文学国語','古典','国語(その他)','物理基礎','物理','化学基礎','化学','生物基礎','生物','地学基礎','地学','歴史総合','世界史','日本史','地理','公共','倫理','政治経済','現代社会','保健体育','家庭科','情報','芸術(音楽・美術・書道)','第二外国語','その他・不明'];
+const GL=g=>g?g+'年':'学年不明';
+const st={q:'',g:0,t:'',s:'',y:'',hide:true,path:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.normalize('NFKC').toLowerCase();
+R.forEach(x=>x.k=norm(x.n+' '+x.p+' '+x.s+' '+x.t));
+$('stats').innerHTML=`<div class="stat"><b>${R.length.toLocaleString()}</b>ファイル（重複除く）</div><div class="stat"><b>${D.roots.length}</b>元フォルダ</div><div class="stat"><b>${new Set(R.map(x=>x.s)).size}</b>科目</div>`;
+$('grades').innerHTML=[[0,'全学年'],[1,'1年'],[2,'2年'],[3,'3年']].map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${v===0}">${l}</button>`).join('');
+$('term').innerHTML='<option value="">試験: すべて</option>'+TERMS.map(t=>`<option>${t}</option>`).join('');
+const subs=SUBJ_ORDER.filter(s=>R.some(x=>x.s===s));
+$('subj').innerHTML='<option value="">科目: すべて</option>'+subs.map(t=>`<option>${t}</option>`).join('');
+const years=[...new Set(R.map(x=>x.y))].sort((a,b)=>b-a);
+$('year').innerHTML='<option value="">年度: すべて</option>'+years.map(y=>`<option value="${y}">${y?y+'年度ごろ':'年度不明'}</option>`).join('');
+function filt(){const q=norm(st.q.trim()).split(/\s+/).filter(Boolean);
+ return R.filter(x=>(!st.g||x.g===st.g)&&(!st.t||x.t===st.t)&&(!st.s||x.s===st.s)&&(st.y===''||x.y==st.y)&&(!st.path||[x.p,...x.alt].some(p=>p===st.path||p.startsWith(st.path+' / ')))&&(!st.hide||st.path||st.t||st.s||(x.t!=='ノート・参考資料'&&x.s!=='その他・不明'))&&q.every(w=>x.k.includes(w)));}
+function link(x){return x.h||`https://drive.google.com/file/d/${x.id}/view`}
+function render(){
+ const rows=filt(); $('count').textContent=rows.length.toLocaleString()+'件';
+ if(!rows.length){$('list').innerHTML='<div class="empty">条件に合うファイルがありません。条件をゆるめてみてください。</div>';return}
+ const by={};rows.forEach(x=>{((by[x.g]??={})[x.t]??={})[x.s]??=[];by[x.g][x.t][x.s].push(x)});
+ const open=rows.length<=400; let html='',shown=0;
+ for(const g of [1,2,3,0]){if(!by[g])continue;
+  html+=`<section class="grade"><h3>${GL(g)}</h3>`;
+  for(const t of TERMS){const T=by[g][t];if(!T)continue;const n=Object.values(T).reduce((a,b)=>a+b.length,0);
+   html+=`<details class="term"${open?' open':''}><summary>${t}<span>${n}件</span></summary><div class="subj">`;
+   for(const s of SUBJ_ORDER){const L=T[s];if(!L)continue;
+    L.sort((a,b)=>(b.y-a.y)||a.n.localeCompare(b.n,'ja'));
+    html+=`<h4>${s} <span>${L.length}</span></h4><ul class="files">`+L.map(x=>`<li><a href="${esc(link(x))}" target="_blank" rel="noopener">${esc(x.n)}</a><span class="meta">${x.y?x.y+'年度':''}${x.dup?` <span class="dup">ほか${x.dup}件</span>`:''}</span><span class="path">${esc(x.p)}</span></li>`).join('')+'</ul>';}
+   html+='</div></details>';}
+  html+='</section>';}
+ $('list').innerHTML=html;
+}
+function matrix(){
+ const c={};R.forEach(x=>{(c[x.s]??={})[x.g]=(c[x.s][x.g]||0)+1});
+ $('matrix').innerHTML='<tr><th>科目</th><th>1年</th><th>2年</th><th>3年</th><th>不明</th><th>計</th></tr>'+subs.map(s=>{const r=c[s]||{};const tot=[1,2,3,0].reduce((a,g)=>a+(r[g]||0),0);return `<tr><td>${s}</td>`+[1,2,3,0].map(g=>`<td>${r[g]?`<button data-s="${s}" data-g="${g}">${r[g]}</button>`:'–'}</td>`).join('')+`<td>${tot}</td></tr>`}).join('');
+}
+function sources(){
+ const cnt={};R.forEach(x=>cnt[x.r]=(cnt[x.r]||0)+1);
+ $('src').innerHTML=D.roots.map((r,i)=>`<a href="${r.id?'https://drive.google.com/drive/folders/'+r.id:'#q='}" target="_blank" rel="noopener">${esc(r.t)}<small>${cnt[i]||0}ファイル</small></a>`).join('');
+}
+function setGrade(g){st.g=g;document.querySelectorAll('#grades .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===g))}
+$('grades').onclick=e=>{const b=e.target.closest('.chip');if(b){setGrade(+b.dataset.g);render()}};
+$('q').oninput=e=>{st.q=e.target.value;render()};
+$('term').onchange=e=>{st.t=e.target.value;render()};
+$('subj').onchange=e=>{st.s=e.target.value;render()};
+$('year').onchange=e=>{st.y=e.target.value;render()};
+$('hideNotes').onchange=e=>{st.hide=e.target.checked;render()};
+$('matrix').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.s=b.dataset.s;$('subj').value=st.s;st.t='';$('term').value='';setGrade(+b.dataset.g);render();window.scrollTo({top:$('list').offsetTop-80,behavior:'smooth'})};
+function fromHash(){const h=location.hash.slice(1);const m=/^(path|q)=(.*)$/.exec(h);st.path='';if(m){const v=decodeURIComponent(m[2]);if(m[1]==='path'){st.path=v}else{st.q=v;$('q').value=v}}
+ $('pathtxt').textContent='フォルダ: '+st.path;$('pathchip').classList.toggle('on',!!st.path);render()}
+$('pathclear').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);fromHash()};
+window.addEventListener('hashchange',fromHash);
+matrix();sources();fromHash();
+})();
+</script></body></html>
