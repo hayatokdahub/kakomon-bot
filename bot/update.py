@@ -246,7 +246,9 @@ def main():
         ok = any("読めません" not in l for l in lines)
         head = "📚 過去問まとめ" + ("に入れました（見るには合言葉が必要です）" if ok else "")
         try:
-            reply(msg, head + "\n" + "\n".join(lines))
+            # 返信はうるさいので、ふだんはリアクションだけ（config.json の "reply": true で返信も出す）
+            if config.get("reply"):
+                reply(msg, head + "\n" + "\n".join(lines))
             react(msg, "✅" if ok else "⚠️")
         except RuntimeError as e:
             print("返信できませんでした:", e)
