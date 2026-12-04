@@ -163,12 +163,14 @@ def main():
 
     # 1. Discord のメッセージを読む
     pending = []  # 返信するメッセージ: (メッセージ, フォルダID一覧, ファイル一覧)
-    history = []  # はじめての実行で集めるリンク
+    history = []  # 過去のメッセージから集めるリンク（返信しない）
+    parents = []  # スマホのリンクに含まれる親フォルダ（返信には出さず、まとめにだけ入れる）
     for ch in text_channels(config["guild_id"], config.get("channels") or []):
         cid = ch["id"]
         last = state["channels"].get(cid)  # None: はじめて見るチャンネル（過去の分は返信しないで読む）
+        # 全部取り直すときは過去のメッセージも読み直す（読み取り方を変えたときに取りこぼしを拾う）
         try:
-            msgs = new_messages(cid, last or "0")
+            msgs = new_messages(cid, "0" if (full or last is None) else last)
         except RuntimeError as e:
             print(f"#{ch.get('name')} は読めません: {e}")
             continue
@@ -179,8 +181,9 @@ def main():
             folders, files = kakomon.extract_links(m.get("content", ""))
             if not (folders or files):
                 continue
+            parents.extend(kakomon.parent_folders(m.get("content", "")))
             m["channel_id"] = cid
-            if last is None:
+            if last is None or int(m["id"]) <= int(last):
                 history.append((m, folders, files))
             else:
                 pending.append((m, folders, files))
@@ -190,6 +193,11 @@ def main():
     # 2. 新しいリンクを取り込む
     known_before = set(cache.keys())
     new_roots = []
+    for fid in parents:
+        if fid not in sources["folders"]:
+            sources["folders"].append(fid)
+            new_roots.append(fid)
+            print("親フォルダを追加:", fid)
     for _, folders, files in history + pending:
         for fid in folders:
             if fid not in sources["folders"]:

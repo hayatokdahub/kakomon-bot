@@ -40,6 +40,18 @@ def extract_links(text):
     return folders, files
 
 
+def parent_folders(text):
+    """スマホで中を開いたリンク（mobile/folders/親/子）の、親側のフォルダIDを返す。
+    親フォルダも元フォルダとして取り込むと、同じ親の別の子フォルダもまとめに入る。"""
+    out = []
+    for m in FOLDER_RE.finditer(text or ""):
+        parts = [p for p in m.group(1).split("/") if p]
+        for fid in parts[:-1]:
+            if len(fid) >= 10 and fid not in out:
+                out.append(fid)
+    return out
+
+
 # ---------------------------------------------------------------- ドライブの取得
 
 ENTRY_RE = re.compile(
